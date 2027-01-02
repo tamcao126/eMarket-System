@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eMarket Admin — Quản lý đơn hàng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="emarket-theme.css" />
+  <style>
+    /* Bố cục kiểu KiotViet: Sidebar 250px #0F172A + Top Header 64px */
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 250px;
+      background: var(--sidebar-bg);
+      color: #FFFFFF;
+      padding: 20px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #10B981;
+    }
+    .sidebar-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+    }
+    .sidebar nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sidebar nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: #CBD5E1;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    .sidebar nav a:hover { background: rgba(255, 255, 255, 0.08); }
+    .sidebar nav a.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      height: 64px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .kpi-value { font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 700; color: var(--text); }
+    .kpi-card.pending .kpi-value { color: var(--warn); }
+    .kpi-card.preparing .kpi-value { color: var(--vip); }
+    .kpi-card.completed .kpi-value { color: var(--ok); }
+    .kpi-card.issue .kpi-value { color: var(--err); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+
+    .filter-pills { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #F1F5F9;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .pill:hover { background: #E2E8F0; }
+    .pill.active { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+
+    .action-group {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .status-select { height: 32px; font-size: 12.5px; padding: 0 8px; }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .admin-layout { flex-direction: column; }
+      .sidebar { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+          </svg>
+        </div>
+        <span>eMarket Admin</span>
+      </div>
+      <nav>
+        <a class="active" href="order_management.html">Xử lý đơn hàng</a>
+        <a href="sales_ui.html">← Trang Khách hàng</a>
+      </nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1>Quản lý đơn hàng</h1>
+        <span style="font-size:13px;color:var(--muted);">Module 1 · Nhân viên chi nhánh (C08 · C09 · C10)</span>
+      </header>
+
+      <main class="content">
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Tổng đơn chi nhánh</div>
+            <div class="kpi-value" id="kpiTotal">0</div>
+          </div>
+          <div class="kpi-card pending">
+            <div class="kpi-label">Chờ xử lý (Pending)</div>
+            <div class="kpi-value" id="kpiPending">0</div>
+          </div>
+          <div class="kpi-card preparing">
+            <div class="kpi-label">Đang chuẩn bị</div>
+            <div class="kpi-value" id="kpiPreparing">0</div>
+          </div>
+          <div class="kpi-card completed">
+            <div class="kpi-label">Hoàn tất</div>
+            <div class="kpi-value" id="kpiCompleted">0</div>
+          </div>
+          <div class="kpi-card issue">
+            <div class="kpi-label">Sự cố / Đã hủy</div>
+            <div class="kpi-value" id="kpiIssue">0</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="toolbar">
+            <div class="controls">
+              <div class="field">
+                <label for="supermarketSelect">Chi nhánh siêu thị</label>
+                <select id="supermarketSelect" onchange="loadOrders()"></select>
+              </div>
+              <div class="field">
+                <label for="staffSelect">Nhân viên thao tác</label>
+                <select id="staffSelect"></select>
+              </div>
+            </div>
+            <button onclick="loadOrders()">Tải danh sách đơn</button>
+          </div>
+
+          <div class="filter-pills" id="filterPills">
+            <button class="pill active" onclick="setFilter('ALL', this)">Tất cả</button>
+            <button class="pill" onclick="setFilter('Pending', this)">Pending</button>
+            <button class="pill" onclick="setFilter('Preparing', this)">Preparing</button>
+            <button class="pill" onclick="setFilter('Completed', this)">Completed</button>
+            <button class="pill" onclick="setFilter('IssueReported', this)">IssueReported</button>
+            <button class="pill" onclick="setFilter('Cancelled', this)">Cancelled</button>
+          </div>
+
+          <div id="statusMsg" class="msg" style="margin-top:0;margin-bottom:14px;"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="tl">Mã đơn</th>
+                  <th class="tl">Khách &amp; Người nhận</th>
+                  <th class="tr">Tổng tiền</th>
+                  <th class="tc">Thanh toán</th>
+                  <th class="tc">Người xử lý</th>
+                  <th class="tc">Trạng thái</th>
+                  <th class="tc">Thao tác (C10)</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal chi tiết đơn -->
+  <div class="modal-backdrop" id="orderDetailModal" onclick="if(event.target===this) closeOrderModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Chi tiết đơn hàng</h3>
+        <button class="sec sm" onclick="closeOrderModal()">Đóng</button>
+      </div>
+      <div class="modal-body" id="orderDetailBox"></div>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://127.0.0.1:5000/api";
+    let allOrders = [];
+    let currentFilter = "ALL";
+
+    function fmt(n) { return Number(n || 0).toLocaleString("vi-VN"); }
+    function badge(st) {
+      const k = String(st || "").toLowerCase();
+      return `<span class="badge b-${k}">${st || "—"}</span>`;
+    }
+    function showMsg(text, ok = true) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = text;
+      el.className = "msg " + (ok ? "ok" : "err");
+    }
+    function closeOrderModal() {
+      document.getElementById("orderDetailModal").classList.remove("open");
+    }
+
+    function updateKPIs(orders) {
+      document.getElementById("kpiTotal").textContent = orders.length;
+      document.getElementById("kpiPending").textContent = orders.filter(o => o.orderStatus === "Pending").length;
+      document.getElementById("kpiPreparing").textContent = orders.filter(o => o.orderStatus === "Preparing").length;
+      document.getElementById("kpiCompleted").textContent = orders.filter(o => o.orderStatus === "Completed").length;
+      document.getElementById("kpiIssue").textContent = orders.filter(o => o.orderStatus === "IssueReported" || o.orderStatus === "Cancelled").length;
+    }
+
+    function setFilter(status, btn) {
+      currentFilter = status;
+      document.querySelectorAll("#filterPills .pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const sm = document.getElementById("supermarketSelect").value;
+      const body = document.getElementById("ordersBody");
+      const list = currentFilter === "ALL"
+        ? allOrders
+        : allOrders.filter(o => o.orderStatus === currentFilter);
+
+      if (!list.length) {
+        body.innerHTML = `<tr><td colspan="7" class="tc" style="padding:26px;color:var(--muted);">Chưa có đơn hàng ở chi nhánh ${sm}${currentFilter !== "ALL" ? ` (${currentFilter})` : ""}.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = list.map(o => `
+        <tr>
+          <td class="tl mono">${o.orderId}</td>
+          <td class="tl">
+            <strong>${o.receiverName}</strong>
+            <div style="font-size:12px;color:var(--muted);">${o.customerId} · ${o.receiverPhone}</div>
+          </td>
+          <td class="tr mono"><strong>${fmt(o.totalAmount)} đ</strong></td>
+          <td class="tc">${badge(o.paymentStatus)}</td>
+          <td class="tc mono">${o.handledBy || "—"}</td>
+          <td class="tc">${badge(o.orderStatus)}</td>
+          <td class="tc">
+            <div class="action-group">
+              <button class="sec sm" onclick="viewOrderDetails('${o.orderId}')">Xem</button>
+              <select class="status-select" id="st-${o.orderId}">
+                ${["Pending", "Preparing", "Completed", "Cancelled", "IssueReported"]
+                  .map(s => `<option value="${s}" ${o.orderStatus === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <button class="sm" onclick="updateStatus('${o.orderId}')">Lưu</button>
+            </div>
+          </td>
+        </tr>`).join("");
+    }
+
+    async function loadOrders() {
+      const sm = document.getElementById("supermarketSelect").value;
+      const res = await fetch(`${API}/staff/orders?supermarketId=${sm}`);
+      allOrders = await res.json();
+      updateKPIs(allOrders);
+      renderOrders();
+    }
+
+    async function updateStatus(orderId) {
+      const staffId = document.getElementById("staffSelect").value;
+      const newStatus = document.getElementById(`st-${orderId}`).value;
+      const res = await fetch(`${API}/staff/orders/${orderId}/status`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ staffId, newStatus })
+      });
+      const data = await res.json();
+      if (!res.ok) return showMsg(data.error || "Cập nhật thất bại", false);
+      const notifNote = data.notificationCreated ? " — Đã tự động gửi thông báo (Notification) cho khách hàng!" : "";
+      showMsg(`Đã cập nhật đơn ${orderId} → ${newStatus} (bởi ${staffId})${notifNote}`, true);
+      loadOrders();
+    }
+
+    async function viewOrderDetails(orderId) {
+      const modal = document.getElementById("orderDetailModal");
+      const box = document.getElementById("orderDetailBox");
+      document.getElementById("modalTitle").textContent = `Chi tiết đơn hàng ${orderId}`;
+      const res = await fetch(`${API}/orders/${orderId}`);
+      const data = await res.json();
+      modal.classList.add("open");
+      if (!res.ok) {
+        box.innerHTML = `<div class="msg err" style="display:block;margin-top:0;">${data.error || "Không tải được chi tiết đơn"}</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="detail-meta">
+          <div><span style="color:var(--muted);">Khách hàng</span><br/><strong class="mono">${data.customerId}</strong></div>
+          <div><span style="color:var(--muted);">Người nhận</span><br/><strong>${data.receiverName} (${data.receiverPhone})</strong></div>
+          <div style="grid-column:1/-1;"><span style="color:var(--muted);">Địa chỉ giao hàng</span><br/><strong>${data.shippingAddress}</strong></div>
+          <div><span style="color:var(--muted);">Trạng thái đơn</span><br/>${badge(data.orderStatus)}</div>
+          <div><span style="color:var(--muted);">Thanh toán</span><br/>${badge(data.paymentStatus)}</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th class="tl">Sản phẩm</th><th class="tr">SL</th><th class="tr">Đơn giá</th><th class="tr">Thành tiền</th></tr></thead>
+            <tbody>
+              ${(data.details || []).map(d => `
+                <tr>
+                  <td class="tl"><strong>${d.productName}</strong></td>
+                  <td class="tr mono">${d.quantity}</td>
+                  <td class="tr mono">${fmt(d.unitPrice)} đ</td>
+                  <td class="tr mono"><strong>${fmt(d.subTotal)} đ</strong></td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div style="text-align:right;margin-top:14px;font-size:15px;">
+          Tổng cộng: <strong class="mono" style="color:var(--primary);font-size:18px;">${fmt(data.totalAmount)} đ</strong>
+        </div>`;
+    }
+
+    async function initMeta() {
+      const [smRes, stRes] = await Promise.all([
+        fetch(`${API}/supermarkets`),
+        fetch(`${API}/staff`)
+      ]);
+      const supermarkets = await smRes.json();
+      const staff = await stRes.json();
+      document.getElementById("supermarketSelect").innerHTML = supermarkets
+        .map(s => `<option value="${s.supermarketId}">${s.supermarketId} — ${s.supermarketName}</option>`)
+        .join("");
+      document.getElementById("staffSelect").innerHTML = staff
+        .map(st => `<option value="${st.staffId}">${st.staffId} — ${st.fullName} (${st.supermarketId})</option>`)
+        .join("");
+    }
+
+    initMeta().then(loadOrders);
+  </script>
+</body>
+</html>

@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eMarket — Siêu thị trực tuyến</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="emarket-theme.css" />
+  <style>
+    /* Header kiểu WinMart: cố định 64px */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--primary);
+      font-size: 20px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+    }
+    .hdr-mid {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 680px;
+    }
+    .hdr-mid input { flex: 1; min-width: 140px; }
+    .hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      background: var(--sidebar-bg);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav-btn:hover { background: #1E293B; }
+
+    /* Layout */
+    .container {
+      max-width: 1320px;
+      margin: 22px auto 48px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(340px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .main-col { display: flex; flex-direction: column; gap: 18px; }
+    .side-col { position: sticky; top: 84px; }
+
+    /* Page heading */
+    .page-title {
+      margin: 0 0 12px;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Product grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .product-card:hover {
+      border-color: #94A3B8;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .product-thumb {
+      height: 112px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      overflow: hidden;
+    }
+    .product-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .product-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .product-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      min-height: 38px;
+    }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .price {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .old-price {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      color: #94A3B8;
+      text-decoration: line-through;
+    }
+    .product-actions {
+      display: flex;
+      gap: 7px;
+      margin-top: auto;
+    }
+    .product-actions input {
+      width: 64px;
+      text-align: center;
+      padding: 0 6px;
+    }
+    .product-actions button { flex: 1; }
+
+    /* Cart & Checkout */
+    .cart-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      margin-top: 12px;
+      border-top: 1px dashed var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-summary strong {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 18px;
+      color: var(--primary);
+    }
+    .form-col { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .payment-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .checkbox-label input { height: auto; }
+
+    /* Notifications */
+    .notif-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: var(--card);
+    }
+    .notif-item.unread {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+    .empty { text-align: center; padding: 20px; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 980px) {
+      .topbar { height: auto; }
+      .topbar-inner { padding: 12px 16px; flex-wrap: wrap; }
+      .container { grid-template-columns: 1fr; padding: 0 16px; }
+      .side-col { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">
+        <div class="brand-logo">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+          </svg>
+        </div>
+        <span>eMarket</span>
+      </a>
+
+      <div class="hdr-mid">
+        <select id="supermarketSelect" onchange="initSession()"></select>
+        <input type="text" id="keywordInput" placeholder="Tìm sản phẩm..." onkeydown="if(event.key==='Enter') loadProducts()" />
+        <button onclick="loadProducts()">Tìm kiếm</button>
+      </div>
+
+      <div class="hdr-right">
+        <select id="customerSelect" onchange="initSession()">
+          <option value="">Khách vãng lai</option>
+          <option value="C01">C01 — Phạm Minh Tuấn (Regular)</option>
+          <option value="C02">C02 — Lê Thu Hà (VIP)</option>
+        </select>
+        <a class="nav-btn" href="order_management.html">Nhân viên →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="main-col">
+      <!-- Sản phẩm -->
+      <section class="card">
+        <div class="card-header">
+          <h1 class="page-title" style="margin:0;">Sản phẩm tại chi nhánh</h1>
+          <span class="badge b-ok" id="productCountTag">0 sản phẩm</span>
+        </div>
+        <div id="sessionInfo" class="msg" style="margin-top:0;margin-bottom:12px;"></div>
+        <div id="productList" class="product-grid"></div>
+      </section>
+
+      <!-- Đơn hàng của tôi -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Đơn hàng của tôi</h2>
+          <button class="sec sm" onclick="loadMyOrders()">Làm mới</button>
+        </div>
+        <div id="myOrders"></div>
+      </section>
+
+      <!-- Thông báo -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Thông báo của tôi (C10)</h2>
+          <button class="sec sm" onclick="loadNotifications()">Tải thông báo</button>
+        </div>
+        <div id="notificationsBox"></div>
+      </section>
+    </div>
+
+    <!-- Cột phải: Giỏ hàng & Đặt hàng -->
+    <aside class="side-col">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Giỏ hàng (C04 · C05)</h2>
+          <span class="badge b-ok" id="cartCountTag">0 món</span>
+        </div>
+        <div id="cartItems" class="empty">Chưa có sản phẩm trong giỏ.</div>
+        <div class="cart-summary">
+          <span>Tổng tạm tính</span>
+          <strong><span id="cartTotal">0</span> đ</strong>
+        </div>
+        <div id="cartMsg" class="msg"></div>
+
+        <h3 class="card-title" style="margin-top:18px;">Đặt hàng &amp; Thanh toán</h3>
+        <div class="form-col">
+          <div class="field">
+            <label for="receiverName">Tên người nhận <span class="req">*</span></label>
+            <input type="text" id="receiverName" value="Lê Thu Hà" />
+            <div class="field-err" id="errReceiverName"></div>
+          </div>
+          <div class="field">
+            <label for="receiverPhone">Số điện thoại <span class="req">*</span></label>
+            <input type="text" id="receiverPhone" value="0987654321" />
+            <div class="field-err" id="errReceiverPhone"></div>
+          </div>
+          <div class="field">
+            <label for="shippingAddress">Địa chỉ giao hàng <span class="req">*</span></label>
+            <input type="text" id="shippingAddress" value="Hà Nội" />
+            <div class="field-err" id="errShippingAddress"></div>
+          </div>
+          <button class="block" onclick="confirmOrder()">Xác nhận đặt hàng</button>
+        </div>
+
+        <div id="paymentBox" class="payment-box">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <span>Đơn hàng vừa tạo</span>
+            <strong class="mono" id="currentOrderId"></strong>
+          </div>
+          <div class="form-col" style="margin-top:0;">
+            <select id="paymentMethod">
+              <option value="COD">COD — Thanh toán khi nhận hàng</option>
+              <option value="Card">Thẻ ngân hàng (Online)</option>
+              <option value="BankTransfer">Chuyển khoản (Online)</option>
+            </select>
+            <label class="checkbox-label">
+              <input type="checkbox" id="simulateSuccess" checked />
+              Giả lập thanh toán online thành công
+            </label>
+            <button class="block" onclick="payOrder()">Thanh toán ngay</button>
+          </div>
+        </div>
+        <div id="orderMsg" class="msg"></div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Modal chi tiết đơn -->
+  <div class="modal-backdrop" id="orderDetailModal" onclick="if(event.target===this) closeOrderModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Chi tiết đơn hàng</h3>
+        <button class="sec sm" onclick="closeOrderModal()">Đóng</button>
+      </div>
+      <div class="modal-body" id="orderDetailBox"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const API = "http://127.0.0.1:5000/api";
+    let sessionId = null;
+    let cartId = null;
+    let currentOrderId = null;
+
+    function fmt(n) { return Number(n || 0).toLocaleString("vi-VN"); }
+    function badge(st) {
+      const k = String(st || "").toLowerCase();
+      return `<span class="badge b-${k}">${st || "—"}</span>`;
+    }
+    function showToast(text, ok = true) {
+      const box = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "toast " + (ok ? "ok" : "err");
+      el.textContent = text;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+    function showMsg(id, text, ok = true) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "msg " + (ok ? "ok" : "err");
+      showToast(text, ok);
+    }
+    function closeOrderModal() {
+      document.getElementById("orderDetailModal").classList.remove("open");
+    }
+
+    async function loadSupermarkets() {
+      const res = await fetch(`${API}/supermarkets`);
+      const list = await res.json();
+      document.getElementById("supermarketSelect").innerHTML = list
+        .map(s => `<option value="${s.supermarketId}">${s.supermarketId} — ${s.supermarketName}</option>`)
+        .join("");
+    }
+
+    async function initSession() {
+      const supermarketId = document.getElementById("supermarketSelect").value;
+      const customerId = document.getElementById("customerSelect").value || null;
+      const res = await fetch(`${API}/session`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ supermarketId, customerId, sessionId })
+      });
+      const data = await res.json();
+      if (!res.ok) return showMsg("sessionInfo", data.error || "Không thể khởi tạo phiên", false);
+      sessionId = data.sessionId;
+      cartId = null;
+      document.getElementById("cartCountTag").textContent = "0 món";
+      document.getElementById("cartItems").innerHTML = '<div class="empty">Chưa có sản phẩm trong giỏ.</div>';
+      document.getElementById("cartTotal").textContent = "0";
+      showMsg("sessionInfo", `Phiên ${sessionId} đã gắn với siêu thị ${supermarketId}`);
+      loadProducts();
+      if (customerId) {
+        loadMyOrders();
+        loadNotifications();
+      } else {
+        document.getElementById("myOrders").innerHTML = '<div class="empty">Chọn khách hàng C01 hoặc C02 để xem lịch sử đơn.</div>';
+        document.getElementById("notificationsBox").innerHTML = '<div class="empty">Chọn khách hàng C01 hoặc C02 để xem thông báo.</div>';
+      }
+    }
+
+    async function loadProducts() {
+      const supermarketId = document.getElementById("supermarketSelect").value;
+      const customerId = document.getElementById("customerSelect").value || "";
+      const keyword = document.getElementById("keywordInput").value.trim();
+      const res = await fetch(`${API}/products?supermarketId=${encodeURIComponent(supermarketId)}&keyword=${encodeURIComponent(keyword)}&customerId=${encodeURIComponent(customerId)}`);
+      const products = await res.json();
+      document.getElementById("productCountTag").textContent = `${products.length} sản phẩm`;
+      const box = document.getElementById("productList");
+      if (!products.length) {
+        box.innerHTML = '<div class="empty" style="grid-column:1/-1;">Không tìm thấy sản phẩm phù hợp.</div>';
+        return;
+      }
+      box.innerHTML = products.map(p => {
+        const hasDiscount = p.appliedPrice < p.listedPrice;
+        const out = p.availableQuantity <= 0;
+        const thumb = p.imageUrl
+          ? `<img src="${p.imageUrl}" alt="${p.productName}" onerror="this.remove()" />`
+          : `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
+        return `
+          <article class="product-card">
+            <div class="product-thumb">${thumb}</div>
+            <div class="product-top">
+              <span class="mono" style="font-size:12px;color:var(--muted);">${p.productId}</span>
+              <div style="display:flex;gap:4px;">
+                ${hasDiscount ? '<span class="badge b-vip">Giá VIP</span>' : ""}
+                <span class="badge ${out ? "b-err" : "b-ok"}">${out ? "Hết hàng" : `Còn ${p.availableQuantity}`}</span>
+              </div>
+            </div>
+            <div class="product-name">${p.productName}</div>
+            <div style="font-size:12px;color:var(--muted);">Đơn vị: ${p.unit}</div>
+            <div class="price-row">
+              <span class="price">${fmt(p.appliedPrice)} đ</span>
+              ${hasDiscount ? `<span class="old-price">${fmt(p.listedPrice)} đ</span>` : ""}
+            </div>
+            <div class="field-err" id="perr-${p.productId}"></div>
+            <div class="product-actions">
+              <input type="number" id="qty-${p.productId}" value="1" min="1" ${out ? "disabled" : ""} />
+              <button onclick="addToCart('${p.productId}')" ${out ? "disabled" : ""}>${out ? "Hết hàng" : "Thêm vào giỏ"}</button>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    async function addToCart(productId) {
+      document.querySelectorAll('[id^="perr-"]').forEach(e => e.textContent = "");
+      if (!sessionId) await initSession();
+      const supermarketId = document.getElementById("supermarketSelect").value;
+      const customerId = document.getElementById("customerSelect").value || null;
+      const quantity = parseInt(document.getElementById(`qty-${productId}`).value || "1", 10);
+
+      const res = await fetch(`${API}/cart/add`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ supermarketId, productId, quantity, customerId, sessionId })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const errEl = document.getElementById(`perr-${productId}`);
+        if (errEl) errEl.textContent = data.error || "Lỗi thêm giỏ";
+        return showMsg("cartMsg", data.error || "Lỗi thêm giỏ", false);
+      }
+      renderCart(data);
+      showMsg("cartMsg", "Đã thêm sản phẩm vào giỏ.");
+    }
+
+    async function updateQty(productId, newQuantity) {
+      const supermarketId = document.getElementById("supermarketSelect").value;
+      const res = await fetch(`${API}/cart/update`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cartId, supermarketId, productId, newQuantity })
+      });
+      const data = await res.json();
+      if (!res.ok) return showMsg("cartMsg", data.error || "Lỗi cập nhật", false);
+      renderCart(data);
+      showMsg("cartMsg", newQuantity <= 0 ? "Đã xóa sản phẩm khỏi giỏ." : "Đã cập nhật số lượng.");
+    }
+
+    function renderCart(cart) {
+      cartId = cart.cartId;
+      document.getElementById("cartTotal").textContent = fmt(cart.estimatedTotal);
+      const count = (cart.items || []).reduce((s, it) => s + Number(it.quantity || 0), 0);
+      document.getElementById("cartCountTag").textContent = `${count} món`;
+      const box = document.getElementById("cartItems");
+      if (!cart.items || !cart.items.length) {
+        box.innerHTML = '<div class="empty">Giỏ hàng trống.</div>';
+        return;
+      }
+      box.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              ${cart.items.map(it => `
+                <tr>
+                  <td class="tl">
+                    <strong>${it.productName}</strong>
+                    <div class="mono" style="font-size:11.5px;color:var(--muted);">${fmt(it.appliedUnitPrice)} đ × ${it.quantity}</div>
+                  </td>
+                  <td class="tr mono"><strong>${fmt(it.subTotal)} đ</strong></td>
+                  <td class="tc" style="white-space:nowrap;">
+                    <button class="sec icon" onclick="updateQty('${it.productId}', ${it.quantity - 1})">−</button>
+                    <button class="sec icon" onclick="updateQty('${it.productId}', ${it.quantity + 1})">+</button>
+                    <button class="err icon" onclick="updateQty('${it.productId}', 0)">×</button>
+                  </td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    async function confirmOrder() {
+      ["errReceiverName", "errReceiverPhone", "errShippingAddress"].forEach(id => document.getElementById(id).textContent = "");
+      const receiverName = document.getElementById("receiverName").value.trim();
+      const receiverPhone = document.getElementById("receiverPhone").value.trim();
+      const shippingAddress = document.getElementById("shippingAddress").value.trim();
+
+      let valid = true;
+      if (!receiverName) { document.getElementById("errReceiverName").textContent = "Vui lòng nhập tên người nhận."; valid = false; }
+      if (!/^(0|\+84)[0-9]{9,10}$/.test(receiverPhone)) { document.getElementById("errReceiverPhone").textContent = "Số điện thoại không hợp lệ."; valid = false; }
+      if (!shippingAddress) { document.getElementById("errShippingAddress").textContent = "Vui lòng nhập địa chỉ giao hàng."; valid = false; }
+      if (!valid) return;
+      if (!cartId) return showMsg("orderMsg", "Giỏ hàng đang trống!", false);
+
+      const res = await fetch(`${API}/orders/confirm`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cartId, receiverName, receiverPhone, shippingAddress })
+      });
+      const data = await res.json();
+      if (!res.ok) return showMsg("orderMsg", data.error || "Đặt hàng thất bại", false);
+      currentOrderId = data.orderId;
+      cartId = null;
+      document.getElementById("cartCountTag").textContent = "0 món";
+      document.getElementById("cartItems").innerHTML = '<div class="empty">Giỏ hàng đã được tạo thành đơn hàng.</div>';
+      document.getElementById("cartTotal").textContent = "0";
+      document.getElementById("currentOrderId").textContent = currentOrderId;
+      document.getElementById("paymentBox").style.display = "block";
+      showMsg("orderMsg", `Tạo đơn ${currentOrderId} thành công! Vui lòng thanh toán.`);
+      loadProducts();
+      loadMyOrders();
+    }
+
+    async function payOrder() {
+      if (!currentOrderId) return;
+      const paymentMethod = document.getElementById("paymentMethod").value;
+      const simulateSuccess = document.getElementById("simulateSuccess").checked;
+      const res = await fetch(`${API}/orders/pay`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: currentOrderId, paymentMethod, simulateSuccess })
+      });
+      const data = await res.json();
+      if (!res.ok) return showMsg("orderMsg", data.error || "Thanh toán thất bại", false);
+      showMsg("orderMsg", `${data.message} (${data.paymentStatus})`, data.transactionStatus !== "Failed");
+      loadMyOrders();
+    }
+
+    async function loadMyOrders() {
+      const customerId = document.getElementById("customerSelect").value;
+      const box = document.getElementById("myOrders");
+      if (!customerId) {
+        box.innerHTML = '<div class="empty">Chọn khách hàng C01 hoặc C02 để xem lịch sử đơn.</div>';
+        return;
+      }
+      const res = await fetch(`${API}/customers/${customerId}/orders`);
+      const orders = await res.json();
+      if (!orders.length) {
+        box.innerHTML = '<div class="empty">Chưa có đơn hàng nào.</div>';
+        return;
+      }
+      box.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="tl">Mã đơn</th>
+                <th class="tr">Tổng tiền</th>
+                <th class="tc">Thanh toán</th>
+                <th class="tc">Trạng thái</th>
+                <th class="tc">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${orders.map(o => `
+                <tr>
+                  <td class="tl mono">${o.orderId}</td>
+                  <td class="tr mono"><strong>${fmt(o.totalAmount)} đ</strong></td>
+                  <td class="tc">${badge(o.paymentStatus)}</td>
+                  <td class="tc">${badge(o.orderStatus)}</td>
+                  <td class="tc"><button class="sec sm" onclick="viewOrderDetails('${o.orderId}')">Chi tiết</button></td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    async function viewOrderDetails(orderId) {
+      const modal = document.getElementById("orderDetailModal");
+      const box = document.getElementById("orderDetailBox");
+      document.getElementById("modalTitle").textContent = `Chi tiết đơn hàng ${orderId}`;
+      const res = await fetch(`${API}/orders/${orderId}`);
+      const data = await res.json();
+      modal.classList.add("open");
+      if (!res.ok) {
+        box.innerHTML = `<div class="msg err" style="display:block;margin-top:0;">${data.error || "Không tải được chi tiết đơn"}</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="detail-meta">
+          <div><span style="color:var(--muted);">Người nhận</span><br/><strong>${data.receiverName}</strong></div>
+          <div><span style="color:var(--muted);">Số điện thoại</span><br/><strong class="mono">${data.receiverPhone}</strong></div>
+          <div style="grid-column:1/-1;"><span style="color:var(--muted);">Địa chỉ giao hàng</span><br/><strong>${data.shippingAddress}</strong></div>
+          <div><span style="color:var(--muted);">Trạng thái đơn</span><br/>${badge(data.orderStatus)}</div>
+          <div><span style="color:var(--muted);">Thanh toán</span><br/>${badge(data.paymentStatus)}</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th class="tl">Sản phẩm</th><th class="tr">SL</th><th class="tr">Đơn giá</th><th class="tr">Thành tiền</th></tr></thead>
+            <tbody>
+              ${(data.details || []).map(d => `
+                <tr>
+                  <td class="tl"><strong>${d.productName}</strong></td>
+                  <td class="tr mono">${d.quantity}</td>
+                  <td class="tr mono">${fmt(d.unitPrice)} đ</td>
+                  <td class="tr mono"><strong>${fmt(d.subTotal)} đ</strong></td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div style="text-align:right;margin-top:14px;font-size:15px;">
+          Tổng cộng: <strong class="mono" style="color:var(--primary);font-size:18px;">${fmt(data.totalAmount)} đ</strong>
+        </div>`;
+    }
+
+    async function loadNotifications() {
+      const customerId = document.getElementById("customerSelect").value;
+      const box = document.getElementById("notificationsBox");
+      if (!customerId) {
+        box.innerHTML = '<div class="empty">Chọn khách hàng C01 hoặc C02 để xem thông báo.</div>';
+        return;
+      }
+      const res = await fetch(`${API}/customers/${customerId}/notifications`);
+      const list = await res.json();
+      if (!list.length) {
+        box.innerHTML = '<div class="empty">Chưa có thông báo nào.</div>';
+        return;
+      }
+      box.innerHTML = list.map(n => `
+        <div class="notif-item ${n.isRead ? "" : "unread"}">
+          <div>
+            <strong>${n.title}</strong>
+            <div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">${n.contents}</div>
+          </div>
+          ${n.isRead
+            ? '<span class="badge b-ok">Đã đọc</span>'
+            : `<button class="sec sm" onclick="markNotifRead('${n.notificationId}')">Đã đọc</button>`}
+        </div>`).join("");
+    }
+
+    async function markNotifRead(notificationId) {
+      await fetch(`${API}/notifications/${notificationId}/read`, { method: "PUT" });
+      showToast("Đã đánh dấu thông báo là đã đọc");
+      loadNotifications();
+    }
+
+    loadSupermarkets().then(initSession);
+  </script>
+</body>
+</html>
